@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090909"><meta name="description" content="DOLPHIN AI — Dolphin 모델을 위한 개인 AI 채팅 인터페이스">
+<meta name="theme-color" content="#090909"><meta name="description" content="DOLPHIN AI — OpenAI gpt-oss 모델을 위한 개인 AI 채팅 인터페이스">
 <title>DOLPHIN AI</title>
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#171717;--line:#262626;--text:#f4f4f4;--muted:#929292;--accent:#d6ff3f;--danger:#ff6868}
@@ -14,13 +14,13 @@
 <div class="app">
 <aside class="sidebar" id="sidebar"><div class="brand"><span class="mark">D</span><span>DOLPHIN AI</span></div><button class="newchat" id="newChat">＋ &nbsp; 새 대화</button><div class="side-label">최근 대화</div><div class="history" id="history"></div><div class="side-bottom"><button class="settings-link" id="openSettings">⚙ &nbsp; 모델 및 연결 설정</button></div></aside>
 <div class="overlay" id="overlay"></div>
-<main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn" aria-label="메뉴">☰</button><span class="model-title" id="modelTitle">Dolphin 3.0 R1 Mistral · 24B</span></div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">연결 설정 필요</span></div></header>
+<main class="main"><header class="topbar"><div class="top-left"><button class="iconbtn mobile-menu" id="menuBtn" aria-label="메뉴">☰</button><span class="model-title" id="modelTitle">OpenAI gpt-oss · 120B</span></div><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">연결 설정 필요</span></div></header>
 <section class="chat-scroll" id="chatScroll"><div class="chat-inner" id="chat"><div class="welcome" id="welcome"><div class="welcome-mark">D</div><h1>Meet your Dolphin.</h1><p>모델 연결 후 대화를 시작하세요.<br>대화 내용은 이 브라우저에 저장됩니다.</p><div class="suggestions"><button class="suggestion">복잡한 JavaScript 코드를 분석해 줘.</button><button class="suggestion">게임 시스템을 설계하는 방법을 알려 줘.</button><button class="suggestion">이 알고리즘의 시간 복잡도를 설명해 줘.</button><button class="suggestion">새로운 프로젝트 아이디어를 제안해 줘.</button></div></div></div></section>
 <div class="composer-wrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Dolphin에게 메시지 보내기..." aria-label="메시지 입력"></textarea><div class="composer-foot"><span class="hint">Enter 전송 · Shift + Enter 줄바꿈</span><button class="send" id="send" aria-label="전송" disabled>↑</button></div></div><div class="empty" id="footnote">응답을 받으려면 먼저 모델 연결 설정을 완료하세요.</div></div></main>
 </div>
 <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog"><h2 id="settingsTitle">모델 연결 설정</h2><p class="sub">OpenAI 호환 Chat Completions API 연결 정보</p>
 <label class="field"><span>API 엔드포인트</span><input id="endpoint" value="https://router.huggingface.co/v1/chat/completions" placeholder="https://.../v1/chat/completions"></label>
-<label class="field"><span>모델 ID</span><input id="model" value="dphn/Dolphin3.0-R1-Mistral-24B" placeholder="organization/model-name"></label>
+<label class="field"><span>모델 ID</span><input id="model" value="openai/gpt-oss-120b" placeholder="organization/model-name"></label>
 <label class="field"><span>API 토큰</span><input id="apiKey" type="password" autocomplete="off" placeholder="hf_..."></label>
 <div class="row"><label class="field"><span>Temperature</span><input id="temperature" type="number" min="0" max="2" step=".05" value=".1"></label><label class="field"><span>최대 출력 토큰</span><input id="maxTokens" type="number" min="1" max="32768" value="2048"></label></div>
 <label class="field"><span>시스템 프롬프트</span><textarea id="systemPrompt" rows="3">You are Dolphin, a helpful AI assistant. Respond clearly and accurately.</textarea></label>
@@ -38,7 +38,7 @@ function addMessage(role,content){const root=$('chat');const row=document.create
 function scrollBottom(){$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
 function getConfig(){try{return JSON.parse(sessionStorage.getItem(CFG)||'{}')}catch{return {}}}
 function updateStatus(){const c=getConfig(),ok=!!(c.endpoint&&c.model&&c.apiKey);$('statusDot').classList.toggle('on',ok);$('statusText').textContent=ok?'연결 정보 저장됨':'연결 설정 필요';$('footnote').textContent=ok?'모델 서버 연결은 메시지 전송 시 확인됩니다.':'응답을 받으려면 먼저 모델 연결 설정을 완료하세요.';$('send').disabled=!ok||busy||!$('prompt').value.trim()}
-function openSettings(){const c=getConfig();$('endpoint').value=c.endpoint||'https://router.huggingface.co/v1/chat/completions';$('model').value=c.model||'dphn/Dolphin3.0-R1-Mistral-24B';$('apiKey').value=c.apiKey||'';$('temperature').value=c.temperature??.1;$('maxTokens').value=c.maxTokens||2048;$('systemPrompt').value=c.systemPrompt||'You are Dolphin, a helpful AI assistant. Respond clearly and accurately.';$('settingsError').textContent='';$('settingsModal').classList.add('open')}
+function openSettings(){const c=getConfig();$('endpoint').value=c.endpoint||'https://router.huggingface.co/v1/chat/completions';$('model').value=(!c.model||c.model==='dphn/Dolphin3.0-R1-Mistral-24B')?'openai/gpt-oss-120b':c.model;$('apiKey').value=c.apiKey||'';$('temperature').value=c.temperature??.1;$('maxTokens').value=c.maxTokens||2048;$('systemPrompt').value=c.systemPrompt||'You are Dolphin, a helpful AI assistant. Respond clearly and accurately.';$('settingsError').textContent='';$('settingsModal').classList.add('open')}
 function closeSidebar(){$('sidebar').classList.remove('open');$('overlay').classList.remove('show')}
 function newChat(){currentId=crypto.randomUUID();conversations.push({id:currentId,title:'새 대화',messages:[]});saveAll();renderChat();$('prompt').focus()}
 function resizeInput(){const t=$('prompt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px';updateStatus()}
